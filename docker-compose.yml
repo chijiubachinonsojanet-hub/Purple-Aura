@@ -1,0 +1,40 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    image: purple-aura-web:latest
+    container_name: purple-aura
+    ports:
+      - "8080:80"
+    volumes:
+      # The live site, published by the api service (read-only here).
+      - site:/srv/site:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    image: purple-aura-api:latest
+    container_name: purple-aura-api
+    # Brevo settings, admin password: copy .env.example to .env and fill it in.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TRUST_PROXY: "true"
+      CONTACT_DRY_RUN: ${CONTACT_DRY_RUN:-false}
+    volumes:
+      # Enquiries, content drafts and published versions. Survives rebuilds.
+      - enquiries:/srv/data
+      # Built releases of the site; nginx serves /srv/site/current.
+      - site:/srv/site
+    restart: unless-stopped
+
+volumes:
+  enquiries:
+  site:

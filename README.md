@@ -61,3 +61,75 @@ public/images/               Real brand, team, client and project assets (see do
 - **Assets:** see [`docs/ASSETS.md`](docs/ASSETS.md)
 
 Content rule: no invented testimonials, results, clients or prices. Empty fields render nothing.
+
+## Contact form (Brevo)
+
+The form on `/contact` posts to `/api/contact` (`server/contact.mjs`), which:
+
+1. emails each enquiry to `CONTACT_TO_EMAIL` through Brevo (Reply-To is the visitor),
+2. saves the visitor as a Brevo contact (optionally in a list, with mapped attributes),
+3. optionally sends the visitor an acknowledgement email.
+
+Validation rules are shared by the browser and the server (`app/lib/contact-form.ts`).
+Spam protection: honeypot field, minimum fill time, same-origin check and rate limits.
+
+**Setup:** copy `.env.example` to `.env`, add your Brevo API key, a verified sender address and
+the inbox for enquiries, then run `docker compose up -d`. `.env` is never committed or copied into
+the image.
+
+**Testing without Brevo:** `CONTACT_DRY_RUN=true` accepts submissions and only logs them
+(`docker compose logs api`).
+
+### Google Sheet
+
+Every enquiry can also be added as a row in a Google Sheet (via a small Google
+Apps Script web app). Setup: [integrations/google-sheets/README.md](integrations/google-sheets/README.md).
+It is off until `GOOGLE_SHEETS_WEBHOOK_URL` and `GOOGLE_SHEETS_SECRET` are set in `.env`.
+
+## Admin (`/admin`)
+
+A private admin for running the site day to day:
+
+- **Overview:** enquiries awaiting reply, 30-day trend, weekly chart, topic breakdown, latest
+  enquiries and launch readiness. Warns when an enquiry was not emailed or dry run is on.
+- **Enquiries:** every contact-form submission, filterable by status and topic, searchable,
+  with status tracking (new, in progress, replied, archived), reply-by-email, internal notes,
+  delete and CSV export.
+- **Content:** edit site details (contact, founder, social links, domain), service wording,
+  the rate card (add, remove, reorder packages and prices) and project text. Edits are saved as
+  a draft and go live on **Publish**, which rebuilds the site (about 10 seconds). Every publish is
+  kept in History for one-click restore. Layouts, images, new projects and long page copy are
+  still changed in code.
+- **System:** Brevo, security and storage configuration checks (secret values are never shown).
+
+**Setup:** set `ADMIN_PASSWORD` (and ideally `ADMIN_SESSION_SECRET`) in `.env`, then
+`docker compose up -d`. Without a password the admin stays disabled.
+
+How it works: `server/store.mjs` saves every valid enquiry to `DATA_DIR/enquiries.json`
+(Docker: the `enquiries` volume) before emailing it, so none is lost if Brevo fails; the visitor
+sees success and the admin flags the failed email. `server/admin.mjs` serves `/api/admin/*`
+behind a signed, HttpOnly, SameSite=Strict session cookie (12 hours), with failed sign-ins
+rate-limited per IP and same-origin checks on every change. Admin pages are `noindex`.
+
+How content editing works: code holds the defaults; the admin stores only what differs
+(`app/lib/content-overrides.ts`, validated by the same rules in the browser and on the server).
+Publishing (`server/content.mjs`) builds the site with those edits into a scratch folder, then
+switches the live release in one step: a failed build never changes the live site. In Docker,
+nginx serves the `site` volume and the api container rebuilds with the published edits on every
+start, so code updates keep them. Drafts reject stale saves, so two editors cannot silently
+overwrite each other.
+
+Local development: run `node server/index.mjs` (with `ADMIN_PASSWORD` set) beside `pnpm dev`;
+Vite proxies `/api` to it.
+
+## Docker
+
+```bash
+docker compose up --build -d     # http://localhost:8080
+docker compose logs -f api       # contact form logs
+docker compose down
+```
+
+Two containers: `web` (nginx serving the prerendered site, proxying `/api/` with a rate limit)
+and `api` (Node contact and admin service, no dependencies; enquiries persist in the
+`enquiries` volume).

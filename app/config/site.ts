@@ -1,3 +1,5 @@
+import { overrides } from "~/content/overrides";
+import { applySite } from "~/lib/content-overrides";
 import type { ImageAsset } from "~/types/content";
 
 /**
@@ -22,7 +24,8 @@ export interface SiteConfig {
   ogImage: string;
 }
 
-export const site: SiteConfig = {
+/** Code defaults. Pages use `site` below, which includes edits published from the admin. */
+export const defaultSite: SiteConfig = {
   name: "Purple Aura",
   tagline: "Digital Solutions. Smarter Business Operations.",
   description:
@@ -75,6 +78,8 @@ export const site: SiteConfig = {
   /** TODO: default social-share image, 1200×630, in /public/images/brand/ */
   ogImage: "",
 };
+
+export const site: SiteConfig = applySite(defaultSite, overrides.site);
 
 export interface NavItem {
   label: string;

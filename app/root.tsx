@@ -6,6 +6,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 import type { Route } from "./+types/root";
 
@@ -35,6 +36,8 @@ export const links: Route.LinksFunction = () => [
 
 /** Document shell shared by every page (including error pages). */
 export function Layout({ children }: { children: ReactNode }) {
+  // The admin has its own shell (app/components/admin/AdminShell.tsx).
+  const isAdmin = /^\/admin(\/|$)/.test(useLocation().pathname);
   return (
     <html lang="en-GB">
       <head>
@@ -47,17 +50,23 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <a
-          href="#main"
-          className="sr-only z-[60] rounded-full bg-aura-700 px-5 py-3 text-sm font-semibold text-ivory-50 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-        >
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {isAdmin ? (
+          children
+        ) : (
+          <>
+            <a
+              href="#main"
+              className="sr-only z-[60] rounded-full bg-aura-700 px-5 py-3 text-sm font-semibold text-ivory-50 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </>
+        )}
         <ScrollRestoration />
         <Scripts />
       </body>

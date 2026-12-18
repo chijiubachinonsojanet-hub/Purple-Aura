@@ -1,4 +1,6 @@
 import type { ImageAsset, Project, ProjectCategory, ProjectCategoryKey, ServiceKey } from "~/types/content";
+import { applyProjects } from "../lib/content-overrides";
+import { overrides } from "./overrides";
 import { fullImageSizes } from "./project-image-sizes";
 
 /**
@@ -55,7 +57,8 @@ function shot(
 
 const WEBSITE_DELIVERABLES = ["Website design", "Website development", "SEO"];
 
-export const projects: Project[] = [
+/** Code defaults (with images). Pages use `projects`, which includes text edits published from the admin. */
+export const defaultProjects: Project[] = [
   {
     slug: "chef-identity-school",
     title: "Chef Identity School",
@@ -273,6 +276,8 @@ export const projects: Project[] = [
     order: 6,
   },
 ];
+
+export const projects: Project[] = applyProjects(defaultProjects, overrides.projects);
 
 const byOrder = (a: Project, b: Project) =>
   (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);

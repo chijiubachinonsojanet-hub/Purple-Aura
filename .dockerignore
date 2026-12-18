@@ -1,0 +1,9 @@
+node_modules
+build
+.react-router
+.git
+.env*
+assets/originals
+*.log
+data
+.publish

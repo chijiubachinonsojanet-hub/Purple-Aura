@@ -2,8 +2,8 @@
  * HOW PURPLE AURA WORKS
  *
  * Principles and process stages, shared by the Home page and (later) About.
- * Stage and principle names are from the Purple Aura brief; the one-line
- * descriptions are DRAFT copy for review.
+ * Stage names and descriptions are from the Purple Aura rate card.
+ * Principle descriptions are DRAFT copy for review.
  */
 
 export interface Principle {
@@ -47,26 +47,26 @@ export const principles: Principle[] = [
 export const processStages: ProcessStage[] = [
   {
     title: "Discovery",
-    description: "Understanding your business, your goals, your users and the problem to be solved.",
+    description: "We understand your business, objectives and requirements.",
   },
   {
     title: "Planning",
-    description: "Agreeing scope, features, technology and timelines in a clear, documented plan.",
+    description: "We define the project scope, features and technical approach.",
   },
   {
     title: "Development",
-    description: "Building the solution in structured stages, with regular progress updates.",
+    description: "We design and build the agreed digital solution.",
   },
   {
     title: "Testing",
-    description: "Checking functionality, performance, responsiveness and accessibility before launch.",
+    description: "We assess functionality, responsiveness and performance.",
   },
   {
     title: "Deployment",
-    description: "Launching the solution and confirming everything is configured and working as intended.",
+    description: "We launch the completed project.",
   },
   {
     title: "Support",
-    description: "Helping after launch with questions, fixes and improvements as your needs evolve.",
+    description: "We provide the agreed post-launch support and maintenance.",
   },
 ];

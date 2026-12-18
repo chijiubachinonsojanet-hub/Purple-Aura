@@ -38,10 +38,18 @@ export interface Service {
   name: string;
   /** One or two sentences: the business problem this service solves. */
   summary: string;
-  /** What the client receives. Leave empty until confirmed. */
+  /** What the client receives ("Services include"). Leave empty until confirmed. */
   deliverables: string[];
   /** Who this service is typically for. */
   idealFor?: string;
+  /** Short pricing label for services without packages, e.g. "Project-based". */
+  pricing?: string;
+  /** Pricing explanation shown with the service, e.g. how quotes are produced. */
+  pricingNote?: string;
+  /** Fine print for the whole service (shown under its packages). */
+  notes?: string[];
+  /** Contact-form topic preselected by this service's call to action. */
+  contactTopic?: string;
 }
 
 export type PriceBasis =
@@ -71,6 +79,14 @@ export interface RateCardItem {
   timeline?: string;
   /** Visually emphasise this package (use sparingly: one per group at most). */
   highlighted?: boolean;
+  /** Short label on a highlighted package, e.g. "Complete package". */
+  highlightLabel?: string;
+  /** Heading above the inclusions list. Default "Package includes". */
+  inclusionsTitle?: string;
+  /** An extra explained block, e.g. "Client journey integration". */
+  extra?: { title: string; body: string };
+  /** Fine print specific to this package. */
+  notes?: string[];
 }
 
 /** Portfolio filter categories (see PROJECT_CATEGORIES in content/projects.ts). */

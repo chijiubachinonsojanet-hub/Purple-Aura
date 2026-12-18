@@ -7,3 +7,10 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Admin enquiry store (local runs; Docker uses a named volume)
+data/
+.publish/
+
+# Separate local clone of this repository (not part of the project)
+/Purple-Aura/

@@ -14,6 +14,7 @@ export function formatPrice(price: Price | null): string {
   const amount = new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: price.currency,
+    currencyDisplay: "narrowSymbol", // "$200", not "US$200"
     maximumFractionDigits: 0,
   }).format(price.amount);
   return `${price.basis === "from" ? "From " : ""}${amount}${basisSuffix[price.basis]}`;

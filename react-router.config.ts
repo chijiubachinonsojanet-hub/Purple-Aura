@@ -11,6 +11,9 @@ import { projects } from "./app/content/projects";
  */
 export default {
   appDirectory: "app",
+  // The admin publisher (server/content.mjs) builds into its own folder, so a
+  // failed publish never touches build/.
+  buildDirectory: process.env.BUILD_DIRECTORY || "build",
   ssr: false,
   async prerender({ getStaticPaths }) {
     return [
