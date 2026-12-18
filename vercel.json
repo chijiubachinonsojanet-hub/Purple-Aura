@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/contact.mjs": {
+      "includeFiles": "{server,app/lib}/**",
+      "maxDuration": 30
+    }
+  }
+}

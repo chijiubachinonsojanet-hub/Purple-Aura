@@ -133,3 +133,16 @@ docker compose down
 Two containers: `web` (nginx serving the prerendered site, proxying `/api/` with a rate limit)
 and `api` (Node contact and admin service, no dependencies; enquiries persist in the
 `enquiries` volume).
+
+## Vercel
+
+The site's pages deploy to Vercel as-is. The contact form runs as a Vercel
+Function (`api/contact.mjs`, configured in `vercel.json`) using the same code
+as the Docker API. Add these in Vercel → Project → Settings → Environment
+Variables, then redeploy: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`,
+`CONTACT_TO_EMAIL`, `GOOGLE_SHEETS_WEBHOOK_URL`, `GOOGLE_SHEETS_SECRET`
+(and any optional ones from `.env.example`).
+
+On Vercel there is no writable disk, so the local enquiry store and the
+`/admin` inbox are not available there; enquiries go to Brevo and the
+Google Sheet.

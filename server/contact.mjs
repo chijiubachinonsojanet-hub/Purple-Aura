@@ -22,6 +22,7 @@
  * (server/sheets.mjs). That runs alongside Brevo; either can fail alone.
  */
 import { MIN_FILL_MS, normaliseContact, normaliseWebsite, topicByKey, validateContact } from "../app/lib/contact-form.ts";
+import { randomUUID } from "node:crypto";
 import { appendToSheet, sheetsEnabled } from "./sheets.mjs";
 import { addEnquiry, updateEnquiry } from "./store.mjs";
 
@@ -38,7 +39,10 @@ export const config = () => ({
   sendConfirmation: env("CONTACT_SEND_CONFIRMATION") === "true",
   dryRun: env("CONTACT_DRY_RUN") === "true",
   allowedOrigins: env("ALLOWED_ORIGINS").split(",").map((s) => s.trim()).filter(Boolean),
-  trustProxy: env("TRUST_PROXY") === "true",
+  // Vercel always sits in front of its functions and sets X-Forwarded-For itself.
+  trustProxy: env("TRUST_PROXY") === "true" || !!process.env.VERCEL,
+  // No writable disk on Vercel, so no local enquiry store (or admin inbox) there.
+  useStore: !process.env.VERCEL,
 });
 
 const MAX_BODY = 16 * 1024;
@@ -184,7 +188,7 @@ export async function handleContact(req, res) {
   contact.website = normaliseWebsite(contact.website);
 
   // Saved first, so the enquiry reaches the admin inbox even if email fails.
-  const stored = await addEnquiry(contact, cfg.dryRun ? "dry-run" : "pending")
+  const stored = !cfg.useStore ? null : await addEnquiry(contact, cfg.dryRun ? "dry-run" : "pending")
     .catch((err) => { log("error", "contact: could not save enquiry", { reason: err.message }); return null; });
   const setDelivery = (delivery) => stored && updateEnquiry(stored.id, { delivery })
     .catch((err) => log("warn", "contact: could not update delivery status", { reason: err.message }));
@@ -195,7 +199,7 @@ export async function handleContact(req, res) {
   }
   // Google Sheet row: started now, awaited before replying.
   const sheet = sheetsEnabled()
-    ? appendToSheet(contact, { id: stored?.id, receivedAt: stored?.createdAt })
+    ? appendToSheet(contact, { id: stored?.id ?? randomUUID(), receivedAt: stored?.createdAt })
         .then(() => true, (err) => { log("error", "contact: could not add row to Google Sheet", { reason: err.message }); return false; })
     : Promise.resolve(null);
 
