@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   PURPLE AURA — DESIGN TOKENS
+   Single source of truth for colour, type, radius, shadow and motion.
+   Every token below becomes a Tailwind utility (e.g. bg-aura-700,
+   text-display-1, font-display, shadow-soft, ease-aura).
+   ========================================================================== */
+
+@theme {
+  /* Reset Tailwind's default palette so only brand colours are available.
+     This keeps the visual language consistent across every page. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Aura — deep royal purple through lavender */
+  --color-aura-950: #160b26;
+  --color-aura-900: #22113c;
+  --color-aura-800: #321a58;
+  --color-aura-700: #432273; /* Primary: deep royal purple */
+  --color-aura-600: #56318f;
+  --color-aura-500: #6f4bab;
+  --color-aura-400: #9277c4;
+  --color-aura-300: #b6a3dc; /* Lavender */
+  --color-aura-200: #d6cbec;
+  --color-aura-100: #ebe5f5;
+  --color-aura-50: #f6f3fa;
+
+  /* Ivory — warm neutral backgrounds */
+  --color-ivory-50: #fdfbf8;
+  --color-ivory-100: #faf7f2; /* Default page background */
+  --color-ivory-200: #f3eee6;
+  --color-ivory-300: #e8e1d5;
+
+  /* Champagne gold — accents only (rules, icons, small highlights).
+     gold-700 is the only gold safe for small text on ivory (AA). */
+  --color-gold-200: #efe4cd;
+  --color-gold-300: #e2cfa6;
+  --color-gold-400: #cfb27c;
+  --color-gold-500: #b99456; /* Champagne gold */
+  --color-gold-700: #7d602d;
+
+  /* Ink — text and structural neutrals with a faint violet undertone */
+  --color-ink-900: #1b1624; /* Headings and body copy */
+  --color-ink-700: #3d3647;
+  --color-ink-500: #615a6c; /* Secondary text (AA on ivory) */
+  --color-ink-300: #a49dad;
+  --color-line: #e5dfe8; /* Hairlines and borders on light surfaces */
+  --color-line-dark: #3a2b52; /* Hairlines on purple surfaces */
+
+  /* Feedback (forms) */
+  --color-success: #2f6b4f;
+  --color-error: #a23b3b;
+
+  /* Typography ------------------------------------------------------------ */
+  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  /* Fluid display scale (serif) */
+  --text-display-1: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --text-display-1--line-height: 1.02;
+  --text-display-1--letter-spacing: -0.025em;
+  --text-display-2: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --text-display-2--line-height: 1.06;
+  --text-display-2--letter-spacing: -0.02em;
+  --text-display-3: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --text-display-3--line-height: 1.12;
+  --text-display-3--letter-spacing: -0.015em;
+  --text-display-4: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-display-4--line-height: 1.2;
+  --text-display-4--letter-spacing: -0.01em;
+
+  /* Body scale (sans) */
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.18em;
+
+  /* Layout ------------------------------------------------------------------ */
+  --container-site: 76rem; /* 1216px content width */
+  --container-prose: 42rem;
+
+  /* Radius ------------------------------------------------------------------ */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Elevation — soft, low-contrast, purple-tinted */
+  --shadow-hairline: 0 0 0 1px rgb(27 22 36 / 0.06);
+  --shadow-soft: 0 1px 2px rgb(34 17 60 / 0.04),
+    0 8px 24px -12px rgb(34 17 60 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(34 17 60 / 0.05),
+    0 24px 48px -20px rgb(34 17 60 / 0.28);
+
+  /* Motion ------------------------------------------------------------------ */
+  --ease-aura: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 600ms var(--ease-aura) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+@layer base {
+  html {
+    background-color: var(--color-ivory-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    /* Leaves room for the sticky header when jumping to #anchors */
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+    color: var(--color-ink-900);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-aura-200);
+    color: var(--color-aura-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-aura-600);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   REVEAL-ON-SCROLL
+   Content is fully visible without JavaScript (prerendered HTML).
+   The `js` class is set on <html> before paint; only then do elements
+   start hidden and fade in as they enter the viewport.
+   ========================================================================== */
+
+@layer components {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 700ms var(--ease-aura),
+      transform 700ms var(--ease-aura);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js [data-reveal="visible"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
