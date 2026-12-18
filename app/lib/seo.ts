@@ -1,5 +1,6 @@
 import type { MetaDescriptor } from "react-router";
 import { site } from "~/config/site";
+import { foundedYear } from "~/content/about";
 
 interface PageMetaInput {
   /** Page title without the brand suffix. Omit for the Home page. */
@@ -70,6 +71,7 @@ export function organizationJsonLd(): MetaDescriptor {
       "@type": "Organization",
       name: site.name,
       slogan: site.tagline,
+      foundingDate: String(foundedYear),
       description: site.description,
       ...(site.url && { url: site.url }),
       ...(site.contact.email && { email: site.contact.email }),
